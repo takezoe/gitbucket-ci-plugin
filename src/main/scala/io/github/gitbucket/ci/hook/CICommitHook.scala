@@ -28,7 +28,10 @@ class CICommitHook extends ReceiveHook
           val beforeSha = Option(command.getOldId).filterNot(_.equals(ObjectId.zeroId)).map(_.name)
 
           loadCIConfig(owner, repository).foreach { buildConfig =>
-            if(buildConfig.skipWordsSeq.find(revCommit.getFullMessage.contains).isEmpty){
+            if(
+              buildConfig.skipWordsSeq.find(revCommit.getFullMessage.contains).isEmpty &&
+              buildConfig.skipWordsSeq.find(branch.contains).isEmpty
+            ){
               runBuild(
                 userName            = owner,
                 repositoryName      = repository,
