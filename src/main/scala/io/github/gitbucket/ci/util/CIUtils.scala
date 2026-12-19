@@ -3,6 +3,7 @@ package io.github.gitbucket.ci.util
 import java.io.{ByteArrayOutputStream, File}
 
 import gitbucket.core.util.Directory
+import io.github.gitbucket.ci.model.CIResult
 import org.apache.commons.io.FileUtils
 import org.fusesource.jansi.HtmlAnsiOutputStream
 
@@ -32,6 +33,13 @@ object CIUtils {
   /** The builds whose directories get trimmed: all but the newest `keep`. */
   def buildsToTrim(buildNumbers: Seq[Int], keep: Int): Seq[Int] =
     buildNumbers.sorted(Ordering[Int].reverse).drop(keep max 0)
+
+  /**
+   * The stored results that have to be deleted before a new result is inserted so that at most
+   * `maxBuildHistory` remain, oldest first.
+   */
+  def expiredResults(results: Seq[CIResult], maxBuildHistory: Int): Seq[CIResult] =
+    results.sortBy(_.buildNumber).take((results.length - maxBuildHistory + 1) max 0)
 
   /**
    * Deletes everything in a build directory but its log: the workspace, and the caches tools put
