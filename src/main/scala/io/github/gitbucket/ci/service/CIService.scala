@@ -163,27 +163,24 @@ trait CIService { self: AccountService with RepositoryService =>
 
   def saveCIResult(result: CIResult, output: String, systemConfig: CISystemConfig)(implicit s: Session): Unit = {
     // Delete older results
-    val results = getCIResults(result.userName, result.repositoryName).sortBy(_.buildNumber)
-    if (results.length >= systemConfig.maxBuildHistory){
-      results.take(results.length - systemConfig.maxBuildHistory + 1).foreach { result =>
-        // Audit log the deletion before it happens
-        logger.info(
-          s"Deleting CI build history for ${result.userName}/${result.repositoryName}#${result.buildNumber} " +
-          s"(exceeded maxBuildHistory=${systemConfig.maxBuildHistory})"
-        )
+    CIUtils.expiredResults(getCIResults(result.userName, result.repositoryName), systemConfig.maxBuildHistory).foreach { oldResult =>
+      // Audit log the deletion before it happens
+      logger.info(
+        s"Deleting CI build history for ${oldResult.userName}/${oldResult.repositoryName}#${oldResult.buildNumber} " +
+        s"(exceeded maxBuildHistory=${systemConfig.maxBuildHistory})"
+      )
 
-        // Delete from database
-        CIResults.filter { t =>
-          (t.userName       === result.userName.bind) &&
-          (t.repositoryName === result.repositoryName.bind) &&
-          (t.buildNumber    === result.buildNumber.bind)
-        }.delete
+      // Delete from database
+      CIResults.filter { t =>
+        (t.userName       === oldResult.userName.bind) &&
+        (t.repositoryName === oldResult.repositoryName.bind) &&
+        (t.buildNumber    === oldResult.buildNumber.bind)
+      }.delete
 
-        // Delete files
-        val buildDir = CIUtils.getBuildDir(result.userName, result.repositoryName, result.buildNumber)
-        if(buildDir.exists){
-          FileUtils.deleteQuietly(buildDir)
-        }
+      // Delete files
+      val buildDir = CIUtils.getBuildDir(oldResult.userName, oldResult.repositoryName, oldResult.buildNumber)
+      if(buildDir.exists){
+        FileUtils.deleteQuietly(buildDir)
       }
     }
 

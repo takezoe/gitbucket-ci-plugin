@@ -3,6 +3,8 @@ package io.github.gitbucket.ci.util
 import java.io.File
 import java.nio.file.Files
 
+import io.github.gitbucket.ci.model.CIResult
+import io.github.gitbucket.ci.util.JobStatus
 import org.apache.commons.io.FileUtils
 import org.scalatest.funsuite.AnyFunSuite
 
@@ -54,6 +56,20 @@ class CIUtilsSpec extends AnyFunSuite {
     assert(CIUtils.buildsToTrim(Seq(1, 2, 3), keep = 0).sorted == Seq(1, 2, 3))
     assert(CIUtils.buildsToTrim(Seq(1, 2, 3), keep = 3).isEmpty)
     assert(CIUtils.buildsToTrim(Seq(1, 2, 3), keep = -1).sorted == Seq(1, 2, 3))
+  }
+
+  private def result(buildNumber: Int): CIResult = {
+    val time = new java.util.Date(0)
+    CIResult("root", "test", "root", "test", buildNumber, "master", "0" * 40, "msg", "root", "root@x",
+      None, time, time, time, 0, JobStatus.Success, "root", "")
+  }
+
+  test("expiredResults returns the oldest results that must go before inserting a new one") {
+    val results = Seq(result(3), result(1), result(2))
+    assert(CIUtils.expiredResults(results, maxBuildHistory = 5).isEmpty)
+    assert(CIUtils.expiredResults(results.take(2), maxBuildHistory = 3).isEmpty)
+    assert(CIUtils.expiredResults(results, maxBuildHistory = 2).map(_.buildNumber) == Seq(1, 2))
+    assert(CIUtils.expiredResults(results, maxBuildHistory = 0).map(_.buildNumber) == Seq(1, 2, 3))
   }
 
   test("trimBuildDir deletes the workspace and HOME caches but keeps the build log") {
