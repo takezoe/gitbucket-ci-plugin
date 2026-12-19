@@ -53,4 +53,27 @@ class CIConfigSpec extends AnyFunSuite {
     assert(config(buildForkPullRequests = true).allowsBuild(isFork = true))
   }
 
+  test("allowsPullRequestBuild is true for every pull request event by default") {
+    val default = config()
+    assert(!default.buildOnMergeOnly)
+    assert(default.allowsPullRequestBuild(isMergeRequest = false))
+    assert(default.allowsPullRequestBuild(isMergeRequest = true))
+  }
+
+  test("allowsPullRequestBuild only builds merged pull requests when buildOnMergeOnly is enabled") {
+    val mergeOnly = CIConfig(
+      userName = "root",
+      repositoryName = "test",
+      buildType = "script",
+      buildScript = "echo hello",
+      notification = false,
+      skipWords = None,
+      runWords = None,
+      buildForkPullRequests = false,
+      buildOnMergeOnly = true
+    )
+    assert(!mergeOnly.allowsPullRequestBuild(isMergeRequest = false))
+    assert(mergeOnly.allowsPullRequestBuild(isMergeRequest = true))
+  }
+
 }

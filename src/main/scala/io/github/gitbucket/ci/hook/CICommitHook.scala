@@ -10,11 +10,14 @@ import io.github.gitbucket.ci.service.CIService
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.transport.{ReceiveCommand, ReceivePack}
+import org.slf4j.LoggerFactory
 import profile.blockingApi._
 import scala.util.Using
 
 class CICommitHook extends ReceiveHook
   with CIService with RepositoryService with AccountService with CommitStatusService with SystemSettingsService {
+
+  private val logger = LoggerFactory.getLogger(classOf[CICommitHook])
 
   override def postReceive(owner: String, repository: String, receivePack: ReceivePack,
                            command: ReceiveCommand, pusher: String, mergePullRequest: Boolean)(implicit session: Session): Unit = {
@@ -28,7 +31,9 @@ class CICommitHook extends ReceiveHook
           val beforeSha = Option(command.getOldId).filterNot(_.equals(ObjectId.zeroId)).map(_.name)
 
           loadCIConfig(owner, repository).foreach { buildConfig =>
-            if(buildConfig.skipWordsSeq.find(revCommit.getFullMessage.contains).isEmpty){
+            if(buildConfig.buildOnMergeOnly){
+              logger.info(s"CI: $owner/$repository builds only merged pull requests — skipping push build")
+            } else if(buildConfig.skipWordsSeq.find(revCommit.getFullMessage.contains).isEmpty){
               runBuild(
                 userName            = owner,
                 repositoryName      = repository,
@@ -60,7 +65,9 @@ class CICommitHook extends ReceiveHook
             buildConfig <- loadCIConfig(pullreq.userName, pullreq.repositoryName)
           } yield {
             val isFork = owner != pullreq.userName || repository != pullreq.repositoryName
-            if(buildConfig.skipWordsSeq.find(revCommit.getFullMessage.contains).isEmpty && buildConfig.allowsBuild(isFork)){
+            if(!buildConfig.buildOnMergeOnly &&
+               buildConfig.skipWordsSeq.find(revCommit.getFullMessage.contains).isEmpty &&
+               buildConfig.allowsBuild(isFork)){
               runBuild(
                 userName            = pullreq.userName,
                 repositoryName      = pullreq.repositoryName,

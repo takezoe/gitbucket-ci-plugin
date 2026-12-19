@@ -42,6 +42,26 @@ class MigrationSpec extends AnyFunSuite {
     }
   }
 
+  test("Migration H2 adds build-on-merge-only with a safe default") {
+    val conn = DriverManager.getConnection("jdbc:h2:mem:merge-only-migration", "sa", "sa")
+    try {
+      val classLoader = Thread.currentThread().getContextClassLoader()
+      new Solidbase().migrate(conn, classLoader, new H2Database(),
+        new Module(plugin.pluginId, plugin.versions.dropRight(1).asJava))
+      conn.createStatement().executeUpdate(
+        "INSERT INTO CI_CONFIG (USER_NAME, REPOSITORY_NAME, BUILD_TYPE, BUILD_SCRIPT, NOTIFICATION, SKIP_WORDS, RUN_WORDS, BUILD_FORK_PULL_REQUESTS) " +
+        "VALUES ('root', 'test', 'script', 'echo', false, '', '', false)")
+      new Solidbase().migrate(conn, classLoader, new H2Database(),
+        new Module(plugin.pluginId, plugin.versions.asJava))
+      Using.resource(conn.createStatement().executeQuery("SELECT BUILD_ON_MERGE_ONLY FROM CI_CONFIG WHERE USER_NAME = 'root'")) { rs =>
+        assert(rs.next())
+        assert(!rs.getBoolean("BUILD_ON_MERGE_ONLY"))
+      }
+    } finally {
+      conn.close()
+    }
+  }
+
   implicit private val suiteDescription: Description = Description.createSuiteDescription(getClass)
 
   Seq("8.0", "5.7").foreach { tag =>
