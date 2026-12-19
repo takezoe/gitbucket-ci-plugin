@@ -39,4 +39,9 @@ class CIResultSpec extends AnyFunSuite {
     assert(result("cancelled").apiStatus == "failed")
   }
 
+  test("release metadata is empty unless the build was triggered by a release") {
+    val normal = result(JobStatus.Success)
+    assert(normal.releaseTag.isEmpty && normal.releaseName.isEmpty)
+  }
+
 }

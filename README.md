@@ -11,6 +11,7 @@ This plug-in allows repository owners to configure build command, and run them a
 - Push commits to the default branch
 - Create a new pull request
 - Push additional commits to the pull request branch
+- Create a new release (optional; enable "Build on release" in the repository build settings)
 
 ### Skip and re-run by keywords
 
@@ -37,7 +38,17 @@ In the build script, following environment variables are available:
 - `CI_PULL_REQUEST_SLUG` ("owner/repo" or "")
 - `CI_PULL_REQUEST_TITLE` (empty when not a pull request build)
 - `CI_PULL_REQUEST_TARGET_BRANCH` (the PR's base branch, empty when not a pull request build)
+- `CI_RELEASE_TAG` (the release tag for a release-triggered build, empty otherwise)
+- `CI_RELEASE_NAME` (the release title for a release-triggered build, empty otherwise)
 - `CI_SERVER_URL` (link back to this build's own page, empty if the GitBucket base URL isn't configured)
+
+### Build on release
+
+When "Build on release" is enabled in a repository's build settings, creating a release triggers a build of the commit
+the release tag points to (from the Releases page or `POST /api/v3/repos/:owner/:repository/releases`). The build's
+`CI_BUILD_BRANCH` is the tag name, `CI_RELEASE_TAG` and `CI_RELEASE_NAME` are set, and `CI_COMMIT_BEFORE_SHA` is the
+tagged commit's first parent. Skip words are not applied. Editing or deleting a release, and pushing tags, do not
+trigger builds.
 
 ### Web API
 

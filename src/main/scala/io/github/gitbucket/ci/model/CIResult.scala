@@ -28,7 +28,9 @@ trait CIResultComponent { self: gitbucket.core.model.Profile =>
     val status = column[String]("STATUS")
     val buildAuthor = column[String]("BUILD_AUTHOR")
     val buildScript = column[String]("BUILD_SCRIPT")
-    def * = (userName, repositoryName, buildUserName, buildRepositoryName, buildNumber, buildBranch, sha, commitMessage, commitUserName, commitMailAddress, pullRequestId.?, queuedTime, startTime, endTime, exitCode, status, buildAuthor, buildScript) <> (CIResult.tupled, CIResult.unapply)
+    val releaseTag = column[String]("RELEASE_TAG")
+    val releaseName = column[String]("RELEASE_NAME")
+    def * = (userName, repositoryName, buildUserName, buildRepositoryName, buildNumber, buildBranch, sha, commitMessage, commitUserName, commitMailAddress, pullRequestId.?, queuedTime, startTime, endTime, exitCode, status, buildAuthor, buildScript, releaseTag.?, releaseName.?) <> (CIResult.tupled, CIResult.unapply)
   }
 }
 
@@ -50,7 +52,9 @@ case class CIResult(
   exitCode: Int,
   status: String,
   buildAuthor: String,
-  buildScript: String
+  buildScript: String,
+  releaseTag: Option[String] = None,
+  releaseName: Option[String] = None
 ){
   lazy val apiStatus = if(status == JobStatus.Success) "success" else "failed"
 }

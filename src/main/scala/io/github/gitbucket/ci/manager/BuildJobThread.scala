@@ -179,7 +179,9 @@ class BuildJobThread(queue: LinkedBlockingQueue[BuildJob], threads: LinkedBlocki
             exitCode            = exitValue,
             status              = if(exitValue == 0) JobStatus.Success else JobStatus.Failure,
             buildAuthor         = job.buildAuthor.userName,
-            buildScript         = job.config.buildScript
+            buildScript         = job.config.buildScript,
+            releaseTag          = job.releaseTag,
+            releaseName         = job.releaseName
           ),
           sb.toString,
           loadCISystemConfig()
@@ -268,6 +270,8 @@ class BuildJobThread(queue: LinkedBlockingQueue[BuildJob], threads: LinkedBlocki
       "CI_PULL_REQUEST_SLUG" -> (if (job.pullRequestId.isDefined) s"${job.buildUserName}/${job.buildRepositoryName}" else ""),
       "CI_PULL_REQUEST_TITLE" -> job.pullRequestTitle.getOrElse(""),
       "CI_PULL_REQUEST_TARGET_BRANCH" -> job.pullRequestTargetBranch.getOrElse(""),
+      "CI_RELEASE_TAG" -> job.releaseTag.getOrElse(""),
+      "CI_RELEASE_NAME" -> job.releaseName.getOrElse(""),
       "CI_SERVER_URL" -> targetUrl.getOrElse("")
     ).asJava)
     val process = builder.start()

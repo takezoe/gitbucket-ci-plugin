@@ -53,4 +53,8 @@ class CIConfigSpec extends AnyFunSuite {
     assert(config(buildForkPullRequests = true).allowsBuild(isFork = true))
   }
 
+  test("buildOnRelease is disabled by default") {
+    assert(!config().buildOnRelease)
+  }
+
 }
