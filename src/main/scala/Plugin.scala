@@ -7,7 +7,7 @@ import gitbucket.core.service.RepositoryService.RepositoryInfo
 import gitbucket.core.service.{AccountService, RepositoryService, SystemSettingsService}
 import gitbucket.core.util.Directory
 import gitbucket.core.model.Profile.profile.blockingApi._
-import io.github.gitbucket.ci.controller.{CIApiController, CIController}
+import io.github.gitbucket.ci.controller.{CIApiController, CIController, CIGuardApiController, CIIssuesController, CIPullRequestsController, CIReleaseController}
 import io.github.gitbucket.ci.hook.{CICommitHook, CIPullRequestHook, CIRepositoryHook}
 import io.github.gitbucket.ci.manager.BuildManager
 import io.github.gitbucket.solidbase.migration.LiquibaseMigration
@@ -69,11 +69,20 @@ class Plugin extends gitbucket.core.plugin.Plugin with CIService with AccountSer
     new Version("1.10.0"),
     new Version("1.11.0"),
     new Version("1.12.0",
-      new LiquibaseMigration("update/gitbucket-ci_1.12.0.xml"))
+      new LiquibaseMigration("update/gitbucket-ci_1.12.0.xml")),
+    new Version("1.13.2",
+      new LiquibaseMigration("update/gitbucket-ci_1.13.2.xml"))
   )
 
   override val assetsMappings = Seq("/ci" -> "/gitbucket/ci/assets")
-  override val controllers = Seq("/*" -> new CIController(), "/api/circleci/v1.1/*" -> new CIApiController())
+  override val controllers = Seq(
+    "/*" -> new CIController(),
+    "/api/circleci/v1.1/*" -> new CIApiController(),
+    "/*" -> new CIReleaseController(),
+    "/*" -> new CIPullRequestsController(),
+    "/*" -> new CIIssuesController(),
+    "/api/v3/*" -> new CIGuardApiController()
+  )
 
   override val repositoryMenus = Seq(
     (repository: RepositoryInfo, context: Context) => Some(Link("build", "Build", "/build", Some("sync")))

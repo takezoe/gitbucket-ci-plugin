@@ -17,7 +17,9 @@ trait CIConfigComponent { self: gitbucket.core.model.Profile =>
     val skipWords = column[String]("SKIP_WORDS")
     val runWords = column[String]("RUN_WORDS")
     val buildForkPullRequests = column[Boolean]("BUILD_FORK_PULL_REQUESTS")
-    def * = (userName, repositoryName, buildType, buildScript, notification, skipWords.?, runWords.?, buildForkPullRequests) <> (CIConfig.tupled, CIConfig.unapply)
+    val restrictReleasesToAdmins = column[Boolean]("RESTRICT_RELEASES_TO_ADMINS")
+    val restrictPrCloseToAdmins = column[Boolean]("RESTRICT_PR_CLOSE_TO_ADMINS")
+    def * = (userName, repositoryName, buildType, buildScript, notification, skipWords.?, runWords.?, buildForkPullRequests, restrictReleasesToAdmins, restrictPrCloseToAdmins) <> (CIConfig.tupled, CIConfig.unapply)
   }
 }
 
@@ -29,7 +31,9 @@ case class CIConfig(
   notification: Boolean,
   skipWords: Option[String],
   runWords: Option[String],
-  buildForkPullRequests: Boolean
+  buildForkPullRequests: Boolean,
+  restrictReleasesToAdmins: Boolean = false,
+  restrictPrCloseToAdmins: Boolean = false
 ){
   lazy val skipWordsSeq: Seq[String] = skipWords.map(_.split(",").map(_.trim).toSeq).getOrElse(Nil)
   lazy val runWordsSeq: Seq[String] = runWords.map(_.split(",").map(_.trim).toSeq).getOrElse(Nil)

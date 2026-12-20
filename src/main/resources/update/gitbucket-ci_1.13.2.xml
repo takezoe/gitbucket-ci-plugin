@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<changeSet>
+    <addColumn tableName="CI_CONFIG">
+        <column name="RESTRICT_RELEASES_TO_ADMINS" type="boolean" nullable="true"/>
+        <column name="RESTRICT_PR_CLOSE_TO_ADMINS" type="boolean" nullable="true"/>
+    </addColumn>
+    <update tableName="CI_CONFIG">
+        <column name="RESTRICT_RELEASES_TO_ADMINS" valueBoolean="false"/>
+        <column name="RESTRICT_PR_CLOSE_TO_ADMINS" valueBoolean="false"/>
+    </update>
+    <addNotNullConstraint tableName="CI_CONFIG" columnName="RESTRICT_RELEASES_TO_ADMINS" columnDataType="boolean"/>
+    <addNotNullConstraint tableName="CI_CONFIG" columnName="RESTRICT_PR_CLOSE_TO_ADMINS" columnDataType="boolean"/>
+</changeSet>

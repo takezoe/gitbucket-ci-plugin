@@ -53,4 +53,10 @@ class CIConfigSpec extends AnyFunSuite {
     assert(config(buildForkPullRequests = true).allowsBuild(isFork = true))
   }
 
+  test("admin-only restrictions are disabled by default") {
+    val default = config()
+    assert(!default.restrictReleasesToAdmins)
+    assert(!default.restrictPrCloseToAdmins)
+  }
+
 }

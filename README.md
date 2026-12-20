@@ -16,6 +16,15 @@ This plug-in allows repository owners to configure build command, and run them a
 
 You can skip a build by including specific words in the commit message. Moreover you can also re-run the pull request build by adding a comment including specific words. These words can be set at the build settings.
 
+### Administrator-only actions
+
+The repository build settings include two optional, default-off restrictions:
+
+- **Restrict releases to administrators** — only GitBucket administrators may create, edit or delete releases (and release assets) in the repository. Non-admin requests are rejected with HTTP 403 before any row, file, activity or build is created; viewing releases stays open.
+- **Restrict pull request close/merge to administrators** — only GitBucket administrators may close or merge pull requests (web routes, batch close, and the API merge/close paths). Non-admin requests are rejected with HTTP 403 before any state change or merge commit.
+
+Both are per repository, saved in the plugin's configuration, and editable by repository owners (workflow guardrails, not a boundary against a non-admin repository owner).
+
 ### Variables in build script
 
 In the build script, following environment variables are available:
