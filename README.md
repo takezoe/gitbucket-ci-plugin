@@ -16,6 +16,16 @@ This plug-in allows repository owners to configure build command, and run them a
 
 You can skip a build by including specific words in the commit message. Moreover you can also re-run the pull request build by adding a comment including specific words. These words can be set at the build settings.
 
+### Branch protection on pull request merges
+
+GitBucket 4.48 only disables the merge button in the merge guide; the web merge route and the GitHub-compatible API merge route do not enforce branch protection themselves. This plugin checks branch protection before both routes merge a pull request:
+
+- **Required status checks**: when the target branch has protection enabled with required contexts, every required context must be `success` on the pull request's head commit. Administrators must also pass the checks only when **Include administrators** is enabled.
+- **Push restrictions**: when the target branch has **Restrict users for push** enabled, only listed users may merge into it. **Include administrators** applies the restriction to administrators too.
+- The API merge route also requires write (developer) access to the repository, because GitBucket 4.48's API merge route is `referrersOnly` and does not check write access itself.
+
+Blocked merges return HTTP 403 (JSON `{"message": ...}` for `/api/` routes, a plain 403 page for the web route) before any merge commit, status or activity is created.
+
 ### Variables in build script
 
 In the build script, following environment variables are available:
