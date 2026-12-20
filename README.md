@@ -48,7 +48,7 @@ When "Build on release" is enabled in a repository's build settings, creating a 
 the release tag points to (from the Releases page or `POST /api/v3/repos/:owner/:repository/releases`). The build's
 `CI_BUILD_BRANCH` is the tag name, `CI_RELEASE_TAG` and `CI_RELEASE_NAME` are set, and `CI_COMMIT_BEFORE_SHA` is the
 tagged commit's first parent. Skip words are not applied. Editing or deleting a release, and pushing tags, do not
-trigger builds.
+trigger builds. This trigger is additive: existing push, pull request and merge builds are unchanged.
 
 ### Web API
 

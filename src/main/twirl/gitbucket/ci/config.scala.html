@@ -89,7 +89,8 @@
                   Build on release
                   <div class="normal muted">
                     When enabled, creating a release triggers a build of the release tag's commit.
-                    The build script receives CI_RELEASE_TAG and CI_RELEASE_NAME.
+                    The build script receives CI_RELEASE_TAG and CI_RELEASE_NAME. This is additive:
+                    existing push, pull request and merge builds are unchanged.
                   </div>
                 </label>
               </fieldset>
