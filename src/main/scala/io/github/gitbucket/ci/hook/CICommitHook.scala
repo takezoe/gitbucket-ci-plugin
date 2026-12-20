@@ -33,6 +33,8 @@ class CICommitHook extends ReceiveHook
           loadCIConfig(owner, repository).foreach { buildConfig =>
             if(buildConfig.buildOnMergeOnly){
               logger.info(s"CI: $owner/$repository builds only merged pull requests — skipping push build")
+            } else if(buildConfig.skipBranchPushBuilds){
+              logger.info(s"CI: $owner/$repository@$branch direct branch push skipped — skipBranchPushBuilds enabled")
             } else if(buildConfig.skipWordsSeq.find(revCommit.getFullMessage.contains).isEmpty){
               runBuild(
                 userName            = owner,

@@ -60,7 +60,8 @@ object CIController {
     skipWords: Option[String],
     runWords: Option[String],
     buildForkPullRequests: Boolean,
-    buildOnMergeOnly: Boolean
+    buildOnMergeOnly: Boolean,
+    skipBranchPushBuilds: Boolean
   )
 
   case class CISystemConfigForm(
@@ -92,7 +93,8 @@ class CIController extends ControllerBase
     "skipWords" -> trim(label("Skip words", optional(text()))),
     "runWords" -> trim(label("Run words", optional(text()))),
     "buildForkPullRequests" -> trim(label("Build fork pull requests", boolean())),
-    "buildOnMergeOnly" -> trim(label("Build only merged pull requests", boolean()))
+    "buildOnMergeOnly" -> trim(label("Build only merged pull requests", boolean())),
+    "skipBranchPushBuilds" -> trim(label("Skip direct branch pushes", boolean()))
   )(BuildConfigForm.apply)
 
   // Trimming only applies to stored builds, so more kept workspaces than history entries would mean nothing.
@@ -377,7 +379,8 @@ class CIController extends ControllerBase
           form.skipWords,
           form.runWords,
           form.buildForkPullRequests,
-          form.buildOnMergeOnly
+          form.buildOnMergeOnly,
+          form.skipBranchPushBuilds
         )
       ))
     } else {

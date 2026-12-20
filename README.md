@@ -20,6 +20,10 @@ You can skip a build by including specific words in the commit message. Moreover
 
 Merged pull requests always trigger a build when build is enabled. When "Skip pre-merge builds (only merged pull requests build)" is enabled in the repository build settings, pushes, pull request creation and comment run words no longer trigger builds; only merging a pull request does.
 
+### Skip direct branch pushes
+
+When "Skip direct branch pushes" is enabled in the repository build settings, pushing commits to a branch does not trigger a build by itself. Pushing to the branch of an open pull request still builds through the pull request (one test build, avoiding the duplicate push build), and merged pull requests still build.
+
 ### Variables in build script
 
 In the build script, following environment variables are available:

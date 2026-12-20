@@ -2,9 +2,12 @@
 <changeSet>
     <addColumn tableName="CI_CONFIG">
         <column name="BUILD_ON_MERGE_ONLY" type="boolean" nullable="true"/>
+        <column name="SKIP_BRANCH_PUSH_BUILDS" type="boolean" nullable="true"/>
     </addColumn>
     <update tableName="CI_CONFIG">
         <column name="BUILD_ON_MERGE_ONLY" valueBoolean="false"/>
+        <column name="SKIP_BRANCH_PUSH_BUILDS" valueBoolean="false"/>
     </update>
     <addNotNullConstraint tableName="CI_CONFIG" columnName="BUILD_ON_MERGE_ONLY" columnDataType="boolean"/>
+    <addNotNullConstraint tableName="CI_CONFIG" columnName="SKIP_BRANCH_PUSH_BUILDS" columnDataType="boolean"/>
 </changeSet>

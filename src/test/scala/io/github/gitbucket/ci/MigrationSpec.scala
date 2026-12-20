@@ -53,9 +53,11 @@ class MigrationSpec extends AnyFunSuite {
         "VALUES ('root', 'test', 'script', 'echo', false, '', '', false)")
       new Solidbase().migrate(conn, classLoader, new H2Database(),
         new Module(plugin.pluginId, plugin.versions.asJava))
-      Using.resource(conn.createStatement().executeQuery("SELECT BUILD_ON_MERGE_ONLY FROM CI_CONFIG WHERE USER_NAME = 'root'")) { rs =>
+      Using.resource(conn.createStatement().executeQuery(
+        "SELECT BUILD_ON_MERGE_ONLY, SKIP_BRANCH_PUSH_BUILDS FROM CI_CONFIG WHERE USER_NAME = 'root'")) { rs =>
         assert(rs.next())
         assert(!rs.getBoolean("BUILD_ON_MERGE_ONLY"))
+        assert(!rs.getBoolean("SKIP_BRANCH_PUSH_BUILDS"))
       }
     } finally {
       conn.close()

@@ -56,6 +56,7 @@ class CIConfigSpec extends AnyFunSuite {
   test("allowsPullRequestBuild is true for every pull request event by default") {
     val default = config()
     assert(!default.buildOnMergeOnly)
+    assert(!default.skipBranchPushBuilds)
     assert(default.allowsPullRequestBuild(isMergeRequest = false))
     assert(default.allowsPullRequestBuild(isMergeRequest = true))
   }

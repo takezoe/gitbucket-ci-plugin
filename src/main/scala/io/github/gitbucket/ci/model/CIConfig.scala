@@ -18,7 +18,8 @@ trait CIConfigComponent { self: gitbucket.core.model.Profile =>
     val runWords = column[String]("RUN_WORDS")
     val buildForkPullRequests = column[Boolean]("BUILD_FORK_PULL_REQUESTS")
     val buildOnMergeOnly = column[Boolean]("BUILD_ON_MERGE_ONLY")
-    def * = (userName, repositoryName, buildType, buildScript, notification, skipWords.?, runWords.?, buildForkPullRequests, buildOnMergeOnly) <> (CIConfig.tupled, CIConfig.unapply)
+    val skipBranchPushBuilds = column[Boolean]("SKIP_BRANCH_PUSH_BUILDS")
+    def * = (userName, repositoryName, buildType, buildScript, notification, skipWords.?, runWords.?, buildForkPullRequests, buildOnMergeOnly, skipBranchPushBuilds) <> (CIConfig.tupled, CIConfig.unapply)
   }
 }
 
@@ -31,7 +32,8 @@ case class CIConfig(
   skipWords: Option[String],
   runWords: Option[String],
   buildForkPullRequests: Boolean,
-  buildOnMergeOnly: Boolean = false
+  buildOnMergeOnly: Boolean = false,
+  skipBranchPushBuilds: Boolean = false
 ){
   lazy val skipWordsSeq: Seq[String] = skipWords.map(_.split(",").map(_.trim).toSeq).getOrElse(Nil)
   lazy val runWordsSeq: Seq[String] = runWords.map(_.split(",").map(_.trim).toSeq).getOrElse(Nil)
