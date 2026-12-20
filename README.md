@@ -22,8 +22,9 @@ The repository build settings include two optional, default-off restrictions:
 
 - **Restrict releases to administrators** — only GitBucket administrators may create, edit or delete releases (and release assets) in the repository. Non-admin requests are rejected with HTTP 403 before any row, file, activity or build is created; viewing releases stays open.
 - **Restrict pull request close/merge to administrators** — only GitBucket administrators may close or merge pull requests (web routes, batch close, and the API merge/close paths). Non-admin requests are rejected with HTTP 403 before any state change or merge commit.
+- **Restrict manual and API build triggers to administrators** — only GitBucket administrators may run or restart builds from the Build page or trigger/retry builds through the CircleCI-compatible API. Automatic pull request test builds, merged pull request builds and release builds are unaffected.
 
-Both are per repository, saved in the plugin's configuration, and editable by repository owners (workflow guardrails, not a boundary against a non-admin repository owner).
+All three are per repository, saved in the plugin's configuration, and editable by repository owners (workflow guardrails, not a boundary against a non-admin repository owner).
 
 ### Variables in build script
 

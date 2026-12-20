@@ -54,10 +54,12 @@ class MigrationSpec extends AnyFunSuite {
       new Solidbase().migrate(conn, classLoader, new H2Database(),
         new Module(plugin.pluginId, plugin.versions.asJava))
       Using.resource(conn.createStatement().executeQuery(
-        "SELECT RESTRICT_RELEASES_TO_ADMINS, RESTRICT_PR_CLOSE_TO_ADMINS FROM CI_CONFIG WHERE USER_NAME = 'root'")) { rs =>
+        "SELECT RESTRICT_RELEASES_TO_ADMINS, RESTRICT_PR_CLOSE_TO_ADMINS, RESTRICT_BUILD_TRIGGERS_TO_ADMINS " +
+        "FROM CI_CONFIG WHERE USER_NAME = 'root'")) { rs =>
         assert(rs.next())
         assert(!rs.getBoolean("RESTRICT_RELEASES_TO_ADMINS"))
         assert(!rs.getBoolean("RESTRICT_PR_CLOSE_TO_ADMINS"))
+        assert(!rs.getBoolean("RESTRICT_BUILD_TRIGGERS_TO_ADMINS"))
       }
     } finally {
       conn.close()

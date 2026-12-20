@@ -57,6 +57,7 @@ class CIConfigSpec extends AnyFunSuite {
     val default = config()
     assert(!default.restrictReleasesToAdmins)
     assert(!default.restrictPrCloseToAdmins)
+    assert(!default.restrictBuildTriggersToAdmins)
   }
 
 }

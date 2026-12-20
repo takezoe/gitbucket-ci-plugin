@@ -17,11 +17,34 @@ class CIApiController extends ControllerBase
   with WritableUsersAuthenticator
   with AccountService
   with RepositoryService
-  with CIService {
+  with CIService
+  with CIAdminGuard {
 
   before("/api/circleci/v1.1/*"){
     contentType = formats("json")
     request.setAttribute(Keys.Request.APIv3, true)
+  }
+
+  before("/api/circleci/v1.1/project/gitbucket/:owner/:repository/:build_num/retry") {
+    if(request.getMethod.equalsIgnoreCase("POST")){ guardApiBuildTrigger("retry") }
+  }
+  before("/api/circleci/v1.1/project/gitbucket/:owner/:repository") {
+    if(request.getMethod.equalsIgnoreCase("POST")){ guardApiBuildTrigger("trigger") }
+  }
+  before("/api/circleci/v1.1/project/gitbucket/:owner/:repository/tree/:branch") {
+    if(request.getMethod.equalsIgnoreCase("POST")){ guardApiBuildTrigger("branch trigger") }
+  }
+
+  private def guardApiBuildTrigger(action: String): Unit = {
+    import gitbucket.core.util.Implicits.request2Session
+    val parts = pathParts
+    if(parts.length >= 7){
+      val owner = parts(5)
+      val repository = parts(6)
+      guardAdminOnly(owner, repository, _.restrictBuildTriggersToAdmins,
+        "Only administrators can trigger builds manually or through the API.",
+        s"CI: API build $action in $owner/$repository rejected for $currentUserName — manual and API build triggers are restricted to administrators")
+    }
   }
 
   get("/api/circleci/v1.1/*"){
