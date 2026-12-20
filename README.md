@@ -16,9 +16,9 @@ This plug-in allows repository owners to configure build command, and run them a
 
 You can skip a build by including specific words in the commit message. Moreover you can also re-run the pull request build by adding a comment including specific words. These words can be set at the build settings.
 
-### Build only merged pull requests
+### Skip pre-merge builds
 
-When "Build only merged pull requests" is enabled in the repository build settings, pushes, pull request creation and comment run words do not trigger builds; only merging a pull request does.
+Merged pull requests always trigger a build when build is enabled. When "Skip pre-merge builds (only merged pull requests build)" is enabled in the repository build settings, pushes, pull request creation and comment run words no longer trigger builds; only merging a pull request does.
 
 ### Variables in build script
 
