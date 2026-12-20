@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<changeSet>
+    <addColumn tableName="CI_CONFIG">
+        <column name="SKIP_BRANCH_PUSH_BUILDS" type="boolean" nullable="true"/>
+    </addColumn>
+    <update tableName="CI_CONFIG">
+        <column name="SKIP_BRANCH_PUSH_BUILDS" valueBoolean="false"/>
+    </update>
+    <addNotNullConstraint tableName="CI_CONFIG" columnName="SKIP_BRANCH_PUSH_BUILDS" columnDataType="boolean"/>
+</changeSet>

@@ -80,6 +80,9 @@ class CIPullRequestHook extends PullRequestHook
   override def merged(issue: Issue, repository: RepositoryInfo)(implicit session: Session, context: Context): Unit = 
     runBuildWith(issue, repository, true)
 
+  override def reopened(issue: Issue, repository: RepositoryInfo)(implicit session: Session, context: Context): Unit =
+    runBuildWith(issue, repository, false)
+
 
   override def addedComment(commentId: Int, content: String, issue: Issue, repository: RepositoryInfo)
                            (implicit session: Session, context: Context): Unit = {

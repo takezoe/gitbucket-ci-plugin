@@ -16,6 +16,10 @@ This plug-in allows repository owners to configure build command, and run them a
 
 You can skip a build by including specific words in the commit message. Moreover you can also re-run the pull request build by adding a comment including specific words. These words can be set at the build settings.
 
+### Skip direct branch pushes
+
+When "Skip direct branch pushes" is enabled in the repository build settings, pushing commits to a branch does not trigger a build by itself, except protected branches (so direct pushes to a protected integration branch still build). Pushing to the branch of an open pull request still builds once through the pull request (no duplicate push build), reopening a pull request queues a new build, and a merged pull request builds once via the pull request hook instead of also queueing a branch-push build.
+
 ### Variables in build script
 
 In the build script, following environment variables are available:
