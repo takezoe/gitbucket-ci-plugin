@@ -50,6 +50,11 @@ the release tag points to (from the Releases page or `POST /api/v3/repos/:owner/
 tagged commit's first parent. Skip words are not applied. Editing or deleting a release, and pushing tags, do not
 trigger builds. This trigger is additive: existing push, pull request and merge builds are unchanged.
 
+If another plugin overrides `ReleaseController` and handles release creation, it can notify CI through the optional
+`gitbucket-ci-release-listener` ServletContext attribute (`releaseCreated(owner, repository, tag, name, actor)`). The
+plugin registers `CIReleaseListener` on initialize and removes it on shutdown, so there is no compile-time dependency
+between plugins and release creation is unaffected if the listener fails.
+
 ### Web API
 
 This plugin has [CircleCI  API v1.1](https://circleci.com/docs/api/v1-reference/) compatible Web API. Supported APIs are below:

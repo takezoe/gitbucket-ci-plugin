@@ -16,7 +16,7 @@ import java.io.File
 
 import gitbucket.core.service.SystemSettingsService.SystemSettings
 import gitbucket.core.servlet.Database
-import io.github.gitbucket.ci.service.CIService
+import io.github.gitbucket.ci.service.{CIReleaseListener, CIReleaseTrigger, CIService}
 import org.apache.commons.io.FileUtils
 
 class Plugin extends gitbucket.core.plugin.Plugin with CIService with AccountService with RepositoryService {
@@ -103,11 +103,13 @@ class Plugin extends gitbucket.core.plugin.Plugin with CIService with AccountSer
     Database() withTransaction { implicit session =>
       BuildManager.setMaxParallelBuilds(loadCISystemConfig().maxParallelBuilds)
     }
+    context.setAttribute(CIReleaseTrigger.AttributeName, new CIReleaseListener())
   }
 
 
   override def shutdown(registry: PluginRegistry, context: ServletContext,
                         settings: SystemSettingsService.SystemSettings): Unit = {
+    context.removeAttribute(CIReleaseTrigger.AttributeName)
     BuildManager.shutdownBuildManager()
   }
 }
