@@ -29,7 +29,9 @@ case class BuildJob(
   queuedTime: java.util.Date,
   startTime: Option[java.util.Date],
   buildAuthor: Account,
-  config: CIConfig
+  config: CIConfig,
+  releaseTag: Option[String] = None,
+  releaseName: Option[String] = None
 )
 
 object BuildNumberGenerator extends CIService with AccountService with RepositoryService {
@@ -113,7 +115,8 @@ trait CIService { self: AccountService with RepositoryService =>
                buildBranch: String, sha: String, commitMessage: String, commitUserName: String, commitMailAddress: String,
                pullRequestId: Option[Int], buildAuthor: Account, config: CIConfig,
                commitBeforeSha: Option[String] = None, pullRequestTitle: Option[String] = None,
-               pullRequestTargetBranch: Option[String] = None)(implicit s: Session): Unit = {
+               pullRequestTargetBranch: Option[String] = None,
+               releaseTag: Option[String] = None, releaseName: Option[String] = None)(implicit s: Session): Unit = {
     BuildManager.queueBuildJob(BuildJob(
       userName                = userName,
       repositoryName          = repositoryName,
@@ -132,7 +135,9 @@ trait CIService { self: AccountService with RepositoryService =>
       queuedTime              = new java.util.Date(),
       startTime               = None,
       buildAuthor             = buildAuthor,
-      config                  = config
+      config                  = config,
+      releaseTag              = releaseTag,
+      releaseName             = releaseName
     ))
   }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<changeSet>
+    <addColumn tableName="CI_CONFIG">
+        <column name="BUILD_ON_RELEASE" type="boolean" nullable="true"/>
+    </addColumn>
+    <update tableName="CI_CONFIG">
+        <column name="BUILD_ON_RELEASE" valueBoolean="false"/>
+    </update>
+    <addNotNullConstraint tableName="CI_CONFIG" columnName="BUILD_ON_RELEASE" columnDataType="boolean"/>
+
+    <addColumn tableName="CI_RESULT">
+        <column name="RELEASE_TAG" type="varchar(100)" nullable="true"/>
+        <column name="RELEASE_NAME" type="varchar(200)" nullable="true"/>
+    </addColumn>
+</changeSet>

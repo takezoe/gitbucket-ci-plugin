@@ -7,7 +7,7 @@ import gitbucket.core.service.RepositoryService.RepositoryInfo
 import gitbucket.core.service.{AccountService, RepositoryService, SystemSettingsService}
 import gitbucket.core.util.Directory
 import gitbucket.core.model.Profile.profile.blockingApi._
-import io.github.gitbucket.ci.controller.{CIApiController, CIController}
+import io.github.gitbucket.ci.controller.{CIApiController, CIController, CIReleaseController}
 import io.github.gitbucket.ci.hook.{CICommitHook, CIPullRequestHook, CIRepositoryHook}
 import io.github.gitbucket.ci.manager.BuildManager
 import io.github.gitbucket.solidbase.migration.LiquibaseMigration
@@ -16,7 +16,7 @@ import java.io.File
 
 import gitbucket.core.service.SystemSettingsService.SystemSettings
 import gitbucket.core.servlet.Database
-import io.github.gitbucket.ci.service.CIService
+import io.github.gitbucket.ci.service.{CIReleaseListener, CIReleaseTrigger, CIService}
 import org.apache.commons.io.FileUtils
 
 class Plugin extends gitbucket.core.plugin.Plugin with CIService with AccountService with RepositoryService {
@@ -69,11 +69,17 @@ class Plugin extends gitbucket.core.plugin.Plugin with CIService with AccountSer
     new Version("1.10.0"),
     new Version("1.11.0"),
     new Version("1.12.0",
-      new LiquibaseMigration("update/gitbucket-ci_1.12.0.xml"))
+      new LiquibaseMigration("update/gitbucket-ci_1.12.0.xml")),
+    new Version("1.13.0",
+      new LiquibaseMigration("update/gitbucket-ci_1.13.0.xml"))
   )
 
   override val assetsMappings = Seq("/ci" -> "/gitbucket/ci/assets")
-  override val controllers = Seq("/*" -> new CIController(), "/api/circleci/v1.1/*" -> new CIApiController())
+  override val controllers = Seq(
+    "/*" -> new CIController(),
+    "/api/circleci/v1.1/*" -> new CIApiController(),
+    "/*" -> new CIReleaseController()
+  )
 
   override val repositoryMenus = Seq(
     (repository: RepositoryInfo, context: Context) => Some(Link("build", "Build", "/build", Some("sync")))
@@ -97,11 +103,13 @@ class Plugin extends gitbucket.core.plugin.Plugin with CIService with AccountSer
     Database() withTransaction { implicit session =>
       BuildManager.setMaxParallelBuilds(loadCISystemConfig().maxParallelBuilds)
     }
+    context.setAttribute(CIReleaseTrigger.AttributeName, new CIReleaseListener())
   }
 
 
   override def shutdown(registry: PluginRegistry, context: ServletContext,
                         settings: SystemSettingsService.SystemSettings): Unit = {
+    context.removeAttribute(CIReleaseTrigger.AttributeName)
     BuildManager.shutdownBuildManager()
   }
 }

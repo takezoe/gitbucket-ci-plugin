@@ -83,6 +83,17 @@
                   </div>
                 </label>
               </fieldset>
+              <fieldset class="form-group">
+                <label class="checkbox" for="buildOnRelease">
+                  <input type="checkbox" id="buildOnRelease" name="buildOnRelease"@if(config.exists(_.buildOnRelease)){ checked}/>
+                  Build on release
+                  <div class="normal muted">
+                    When enabled, creating a release triggers a build of the release tag's commit.
+                    The build script receives CI_RELEASE_TAG and CI_RELEASE_NAME. This is additive:
+                    existing push, pull request and merge builds are unchanged.
+                  </div>
+                </label>
+              </fieldset>
             </div>
           </div>
         </div>

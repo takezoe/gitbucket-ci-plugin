@@ -69,7 +69,9 @@ class CIApiController extends ControllerBase
           commitMailAddress   = result.commitMailAddress,
           pullRequestId       = result.pullRequestId,
           buildAuthor         = context.loginAccount.get,
-          config              = config
+          config              = config,
+          releaseTag          = result.releaseTag,
+          releaseName         = result.releaseName
         )
         Ok()
       }
